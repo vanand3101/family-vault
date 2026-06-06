@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-head">
+  <div>
+    <h1>{{ title }}</h1>
+    <nav class="crumbs">
+      {% for crumb in crumbs %}
+        {% if not loop.last %}
+          <a href="/browse/{{ space }}{% if crumb.path %}?path={{ crumb.path | urlencode }}{% endif %}">{{ crumb.name }}</a>
+          <span class="sep">/</span>
+        {% else %}
+          <span class="current">{{ crumb.name }}</span>
+        {% endif %}
+      {% endfor %}
+    </nav>
+  </div>
+  <div class="head-actions">
+    <button class="btn" type="button" data-toggle="newFolder">New folder</button>
+    <button class="btn btn-primary" type="button" data-toggle="uploadBox">Upload</button>
+  </div>
+</div>
+
+<div id="newFolder" class="panel hidden">
+  <form method="post" action="/folders/{{ space }}" class="row">
+    <input type="hidden" name="path" value="{{ rel_path }}" />
+    <input type="text" name="name" placeholder="Folder name" required />
+    <button type="submit" class="btn btn-primary">Create</button>
+  </form>
+</div>
+
+<div id="uploadBox" class="panel hidden">
+  <form method="post" action="/upload/{{ space }}" enctype="multipart/form-data" class="row">
+    <input type="hidden" name="path" value="{{ rel_path }}" />
+    <input type="file" name="files" multiple required />
+    <button type="submit" class="btn btn-primary">Upload here</button>
+  </form>
+</div>
+
+<div class="filelist">
+  <div class="filelist-head">
+    <span class="col-name">Name</span>
+    <span class="col-size">Size</span>
+    <span class="col-mod">Modified</span>
+    <span class="col-act">Actions</span>
+  </div>
+
+  {% if parent_path is not none %}
+  <div class="filerow">
+    <span class="col-name">
+      <a href="/browse/{{ space }}{% if parent_path %}?path={{ parent_path | urlencode }}{% endif %}">⬆ ..</a>
+    </span>
+    <span class="col-size"></span>
+    <span class="col-mod"></span>
+    <span class="col-act"></span>
+  </div>
+  {% endif %}
+
+  {% if not entries %}
+  <div class="empty">This folder is empty. Upload files or create a folder to get started.</div>
+  {% endif %}
+
+  {% for entry in entries %}
+  <div class="filerow">
+    <span class="col-name">
+      {% if entry.is_dir %}
+        <a href="/browse/{{ space }}?path={{ entry.rel_path | urlencode }}">📁 {{ entry.name }}</a>
+      {% else %}
+        <a href="/download/{{ space }}?path={{ entry.rel_path | urlencode }}">📄 {{ entry.name }}</a>
+      {% endif %}
+    </span>
+    <span class="col-size">{% if not entry.is_dir %}{{ entry.size | human_size }}{% endif %}</span>
+    <span class="col-mod">{{ entry.modified }}</span>
+    <span class="col-act">
+      <form method="post" action="/rename/{{ space }}" class="inline"
+            onsubmit="return promptRename(this);">
+        <input type="hidden" name="path" value="{{ entry.rel_path }}" />
+        <input type="hidden" name="new_name" value="" />
+        <input type="hidden" name="return_path" value="{{ rel_path }}" />
+        <button type="submit" class="link-btn" data-current="{{ entry.name }}">Rename</button>
+      </form>
+      <form method="post" action="/delete/{{ space }}" class="inline"
+            onsubmit="return confirm('Delete {{ entry.name }}? This cannot be undone.');">
+        <input type="hidden" name="path" value="{{ entry.rel_path }}" />
+        <input type="hidden" name="return_path" value="{{ rel_path }}" />
+        <button type="submit" class="link-btn danger">Delete</button>
+      </form>
+    </span>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

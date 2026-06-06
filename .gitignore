@@ -1,0 +1,20 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.venv/
+venv/
+.env
+
+# App runtime data (user files, database, secret key)
+data/
+*.db
+secret.key
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/

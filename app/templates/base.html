@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{{ title }} · Family Vault</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  {% if user %}
+  <header class="topbar">
+    <a class="brand" href="/">📦 Family Vault</a>
+    <nav class="nav">
+      <a href="/browse/shared" class="{{ 'active' if space == 'shared' else '' }}">Family Shared</a>
+      <a href="/browse/mine" class="{{ 'active' if space == 'mine' else '' }}">My Files</a>
+      {% if user.is_admin %}
+      <a href="/admin" class="{{ 'active' if title == 'Family Members' else '' }}">Members</a>
+      {% endif %}
+    </nav>
+    <div class="userbox">
+      <span class="who">{{ user.display_name }}{% if user.is_admin %} <span class="badge">admin</span>{% endif %}</span>
+      <form method="post" action="/logout" class="inline">
+        <button type="submit" class="link-btn">Sign out</button>
+      </form>
+    </div>
+  </header>
+  {% endif %}
+
+  <main class="container">
+    {% if flashes and user %}
+    <div class="flashes">
+      {% for flash in flashes %}
+      <div class="flash flash-{{ flash.category }}">{{ flash.message }}</div>
+      {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">Family Vault — your files, stored on your own machine.</footer>
+  <script src="/static/app.js"></script>
+</body>
+</html>
